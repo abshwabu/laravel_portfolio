@@ -28,7 +28,28 @@ class SettingResource extends Resource
                 Forms\Components\TextInput::make('name')
                     ->maxLength(255),
                 Forms\Components\TextInput::make('title')
+                    ->label('Role / Title')
                     ->maxLength(255),
+                Forms\Components\TextInput::make('tagline')
+                    ->label('Hero Tagline')
+                    ->placeholder('Building reliable backend systems & crisp web products.')
+                    ->maxLength(255)
+                    ->columnSpan(2),
+                Forms\Components\Textarea::make('bio')
+                    ->label('Short Bio')
+                    ->rows(3)
+                    ->placeholder('Full-stack software engineer focused on scalable Laravel backends, APIs, and clean user experiences.')
+                    ->columnSpan(2),
+                Forms\Components\TextInput::make('availability_status')
+                    ->label('Availability Pill')
+                    ->placeholder('Open to engineering roles & select freelance')
+                    ->maxLength(255),
+                Forms\Components\FileUpload::make('resume_path')
+                    ->label('Resume / CV (PDF)')
+                    ->disk('public')
+                    ->directory('resume')
+                    ->acceptedFileTypes(['application/pdf'])
+                    ->helperText('Optional PDF resume shown as a download button in the hero and About page.'),
                 Forms\Components\TextInput::make('linkedin_url')->url()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('github_url')->url()

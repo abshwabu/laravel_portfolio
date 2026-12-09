@@ -26,6 +26,7 @@ Route::get("/create", function () {
 Route::get('/', [GeneralController::class, "index"])->name("index");
 Route::get('/about', [GeneralController::class, "about"])->name("about");
 Route::get('/projects', [GeneralController::class, "projects"])->name("projects");
+Route::get('/certificates', [GeneralController::class, "photos"])->name("certificates");
 Route::get('/photos', [GeneralController::class, "photos"])->name("photos");
 
 Route::get('/storage/{path}', function (string $path) {

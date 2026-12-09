@@ -17,22 +17,30 @@ class GeneralController extends Controller
         return view("welcome", [
             "user" => Setting::first(),
             "projects" => Project::latest()->take(6)->get(),
+            "experiences" => Experience::with('tasks')->orderByDesc('start_date')->take(3)->get(),
+            "techStacks" => TechStack::get(),
+            "stats" => [
+                "projects" => Project::count(),
+                "experiences" => Experience::count(),
+                "certificates" => Image::count(),
+                "technologies" => TechStack::count(),
+            ],
         ]);
     }
 
     public function about()
     {
-        return view("about",[
+        return view("about", [
             "user" => Setting::first(),
             "educations" => Education::get(),
-            "experiences" => Experience::get(),
+            "experiences" => Experience::with('tasks')->orderByDesc('start_date')->get(),
             "techstasks" => TechStack::get(),
         ]);
     }
 
     public function projects()
     {
-        return view("projects",[
+        return view("projects", [
             "user" => Setting::first(),
             "projects" => Project::latest()->get(),
         ]);
@@ -40,7 +48,7 @@ class GeneralController extends Controller
 
     public function photos()
     {
-        return view("photos",[
+        return view("photos", [
             "user" => Setting::first(),
             "photos" => Image::latest()->get(),
         ]);

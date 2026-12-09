@@ -1,190 +1,202 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 @php
-    $user = App\Models\Setting::first();
+    $user = $user ?? App\Models\Setting::first();
+    $siteName = $user?->name ?? 'Abdulaziz Shewabu Redi';
+    $siteTitle = $user?->title ?? 'Full-Stack Software Engineer';
+    $siteHandle = $user?->username ?? 'abshwabu';
+    $siteEmail = $user?->email ?? '';
+    $telegramUrl = $user?->instagram_url ?: ($user?->insta_url ?? '');
 @endphp
 
 <head>
-    <title>@yield('title') | {{ $user->name }} — {{ $user->title }}</title>
+    <title>@yield('title') — {{ $siteName }}</title>
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <script>
         (function () {
             var stored = localStorage.getItem('theme');
-            var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            var theme = stored || 'dark';
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
 
-    <meta property="og:title" content="{{ $user->name }} — {{ $user->title }}" />
+    <meta property="og:title" content="{{ $siteName }} — {{ $siteTitle }}" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://abshewabu.dev" />
-    <meta property="og:description" content="{{ $user->name }} — {{ $user->title }}. Portfolio, projects, and certificates." />
+    <meta property="og:description" content="{{ $user?->bio ?: ($siteName . ' — ' . $siteTitle) }}" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://abshewabu.dev/storage/{{ $user->hero_gif }}" />
+    @if ($user?->hero_gif)
+        <meta property="og:image" content="https://abshewabu.dev/storage/{{ $user->hero_gif }}" />
+    @endif
 
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="{{ $user->name }} — {{ $user->title }}">
-    <meta name="twitter:description" content="{{ $user->name }} — {{ $user->title }}. Portfolio, projects, and certificates.">
-    <meta name="twitter:image" content="https://abshewabu.dev/storage/{{ $user->hero_gif }}">
-    <meta name="twitter:site" content="{{ '@' . $user->username }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $siteName }} — {{ $siteTitle }}">
+    <meta name="twitter:description" content="{{ $user?->bio ?: ($siteName . ' — ' . $siteTitle) }}">
+    <meta name="twitter:site" content="{{ '@' . $siteHandle }}">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="copyright" content="{{ $user->name }}">
-    <meta name="description" content="{{ $user->name }} — {{ $user->title }}. Portfolio, projects, and certificates.">
-    <meta name="keywords"
-        content="{{ $user->name }}, {{ $user->title }}, portfolio, developer, web developer, projects, certificates">
+    <meta name="description" content="{{ $user?->bio ?: ($siteName . ' — ' . $siteTitle) }}">
     <meta name="robots" content="index, follow" />
-
     <link rel="canonical" href="https://abshewabu.dev" />
 
     <link rel="preload" href="{{ asset('fonts/space-grotesk-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    @if (request()->routeIs('index') && $user && $user->hero_gif)
-        @php
-            $cleanHero = ltrim($user->hero_gif, '/');
-            $heroSubdir = dirname($cleanHero);
-            $heroBase = pathinfo($cleanHero, PATHINFO_FILENAME);
-            $heroPrefix = ($heroSubdir === '.' || $heroSubdir === '') ? 'storage' : "storage/{$heroSubdir}";
-            if (!file_exists(public_path("{$heroPrefix}/{$heroBase}-400.avif")) && file_exists(public_path("img/{$heroBase}-400.avif"))) {
-                $heroPrefix = 'img';
-            }
-        @endphp
-        @if (file_exists(public_path("{$heroPrefix}/{$heroBase}-400.avif")) && file_exists(public_path("{$heroPrefix}/{$heroBase}-700.avif")))
-            <link rel="preload" as="image" type="image/avif" fetchpriority="high"
-                  imagesrcset="{{ asset("{$heroPrefix}/{$heroBase}-400.avif") }} 400w, {{ asset("{$heroPrefix}/{$heroBase}-700.avif") }} 700w"
-                  imagesizes="(max-width: 640px) 352px, 450px">
-        @elseif (file_exists(public_path("{$heroPrefix}/{$heroBase}-400.webp")) && file_exists(public_path("{$heroPrefix}/{$heroBase}-700.webp")))
-            <link rel="preload" as="image" type="image/webp" fetchpriority="high"
-                  imagesrcset="{{ asset("{$heroPrefix}/{$heroBase}-400.webp") }} 400w, {{ asset("{$heroPrefix}/{$heroBase}-700.webp") }} 700w"
-                  imagesizes="(max-width: 640px) 352px, 450px">
-        @elseif (file_exists(public_path("storage/{$cleanHero}")))
-            <link rel="preload" as="image" href="{{ asset("storage/{$cleanHero}") }}" fetchpriority="high">
-        @endif
-    @endif
-
     <style>
         @include('partials.critical-css')
     </style>
 
-    <link rel="stylesheet" href="{{ hashed_asset('css/footer.css') }}" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="{{ hashed_asset('css/footer.css') }}"></noscript>
-
-    @if (request()->routeIs('index'))
-        <link rel="stylesheet" href="{{ hashed_asset('css/home.css') }}" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="{{ hashed_asset('css/main.css') }}" media="print" onload="this.media='all'">
-        <noscript>
-            <link rel="stylesheet" href="{{ hashed_asset('css/home.css') }}">
-            <link rel="stylesheet" href="{{ hashed_asset('css/main.css') }}">
-        </noscript>
-    @elseif (request()->routeIs('projects'))
-        <link rel="stylesheet" href="{{ hashed_asset('css/projects.css') }}" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="{{ hashed_asset('css/main.css') }}" media="print" onload="this.media='all'">
-        <noscript>
-            <link rel="stylesheet" href="{{ hashed_asset('css/projects.css') }}">
-            <link rel="stylesheet" href="{{ hashed_asset('css/main.css') }}">
-        </noscript>
-    @elseif (request()->routeIs('about'))
-        <link rel="stylesheet" href="{{ hashed_asset('css/about.css') }}" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="{{ hashed_asset('css/main.css') }}" media="print" onload="this.media='all'">
-        <noscript>
-            <link rel="stylesheet" href="{{ hashed_asset('css/about.css') }}">
-            <link rel="stylesheet" href="{{ hashed_asset('css/main.css') }}">
-        </noscript>
-    @elseif (request()->routeIs('photos'))
-        <link rel="stylesheet" href="{{ hashed_asset('css/photos.css') }}" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="{{ hashed_asset('css/main.css') }}" media="print" onload="this.media='all'">
-        <noscript>
-            <link rel="stylesheet" href="{{ hashed_asset('css/photos.css') }}">
-            <link rel="stylesheet" href="{{ hashed_asset('css/main.css') }}">
-        </noscript>
-    @endif
+    <link rel="stylesheet" href="{{ hashed_asset('css/portfolio.css') }}">
 </head>
 
 <body>
-    <header class="header">
-        <a href="/" class="header-logo">{{ '@' . $user->username }}</a>
-        <nav class="nav">
-            <button type="button" class="toggle" aria-label="Toggle navigation menu" aria-expanded="false"><x-app-icon name="bars" width="1.5rem" height="1.5rem" /></button>
-            <ul class="nav-menu">
-                <li class="nav-item"><a href="{{ route('about') }}" @class(['is-current' => request()->routeIs('about')])>About</a></li>
-                <li class="nav-item"><a href="{{ route('projects') }}" @class(['is-current' => request()->routeIs('projects')])>Projects</a></li>
-                <li class="nav-item"><a href="{{ route('photos') }}" @class(['is-current' => request()->routeIs('photos')])>Certificate</a></li>
-            </ul>
-            <button type="button" id="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false">
-                <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-                </svg>
-                <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-            </button>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="nav-shell">
+            <a href="{{ route('index') }}" class="brand-mark">
+                <span class="brand-dot" aria-hidden="true"></span>
+                <span>{{ '@' . $siteHandle }}</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary navigation">
+                <a href="{{ route('index') }}" @class(['nav-link', 'is-current' => request()->routeIs('index')])>Home</a>
+                <a href="{{ route('projects') }}" @class(['nav-link', 'is-current' => request()->routeIs('projects')])>Projects</a>
+                <a href="{{ route('about') }}" @class(['nav-link', 'is-current' => request()->routeIs('about')])>About</a>
+                <a href="{{ route('certificates') }}" @class(['nav-link', 'is-current' => request()->routeIs('certificates', 'photos')])>Certificates</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="cmd-trigger" id="cmd-open" aria-label="Open command palette">
+                    <x-app-icon name="search" width="15px" height="15px" />
+                    <span class="cmd-trigger-label">Search</span>
+                    <kbd class="cmd-kbd">⌘K</kbd>
+                </button>
+
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" aria-pressed="true">
+                    <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                    </svg>
+                    <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </button>
+
+                <button type="button" class="icon-btn nav-mobile-toggle toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <x-app-icon name="bars" width="18px" height="18px" />
+                </button>
+            </div>
+        </div>
+
+        <nav class="mobile-nav-drawer nav-menu" aria-label="Mobile navigation">
+            <a href="{{ route('index') }}" @class(['nav-link', 'is-current' => request()->routeIs('index')])>Home</a>
+            <a href="{{ route('projects') }}" @class(['nav-link', 'is-current' => request()->routeIs('projects')])>Projects</a>
+            <a href="{{ route('about') }}" @class(['nav-link', 'is-current' => request()->routeIs('about')])>About</a>
+            <a href="{{ route('certificates') }}" @class(['nav-link', 'is-current' => request()->routeIs('certificates', 'photos')])>Certificates</a>
         </nav>
     </header>
 
     @yield('content')
 
-    <footer class="footer-container">
-        <p class="eyebrow footer-eyebrow">$ ./contact.sh</p>
-        <div class="footer">
-            <div class="footer-column">
-                <a href="/" class="footer-logo">{{ '@' . $user->username }}</a>
-                <div class="socials">
-                    <ul>
-                        <li class="social-link">
-                            <a href="{{ $user->linkedin_url }}" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
-                                <x-app-icon name="linkedin" />
-                            </a>
-                        </li>
-                        <li class="social-link">
-                            <a href="{{ $user->github_url }}" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
-                                <x-app-icon name="github" />
-                            </a>
-                        </li>
-                        @if ($user->instagram_url || $user->insta_url)
-                            <li class="social-link">
-                                <a href="{{ $user->instagram_url ?: $user->insta_url }}" aria-label="Telegram" target="_blank" rel="noopener noreferrer">
-                                    <x-app-icon name="telegram" />
-                                </a>
-                            </li>
-                        @endif
-                    </ul>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div>
+                    <a href="{{ route('index') }}" class="brand-mark">
+                        <span class="brand-dot" aria-hidden="true"></span>
+                        <span>{{ $siteName }}</span>
+                    </a>
+                    <p class="footer-copy">
+                        © {{ now()->format('Y') }} {{ $siteName }} · Engineered in {{ $user?->location ?? 'Addis Ababa' }}
+                    </p>
                 </div>
-                <span class="copyright"><x-app-icon name="copyright" width="0.875rem" height="0.875rem" /> {{ $user->name }} -
-                    {{ now()->format('Y') }}</span>
-            </div>
-            <div class="footer-column">
-                <a href="{{ route('about') }}" class="footer-button">
-                    <img src="{{ asset('img/smile.svg') }}" alt="" aria-hidden="true" width="18" height="18" loading="lazy" decoding="async">
-                    About
-                </a>
-                <a href="{{ route('projects') }}" class="footer-button">
-                    <img src="{{ asset('img/coding.svg') }}" alt="" aria-hidden="true" width="18" height="18" loading="lazy" decoding="async">
-                    Projects
-                </a>
 
-            </div>
-            <div class="footer-column">
-                <a href="{{ route('photos') }}" class="footer-button">
-                    <img src="{{ asset('img/camera.svg') }}" alt="" aria-hidden="true" width="18" height="18" loading="lazy" decoding="async">
-                    Certificates
-                </a>
-                <a href="mailto:{{ $user->email }}" class="footer-button">
-                    <img src="{{ asset('img/email.svg') }}" alt="" aria-hidden="true" width="18" height="18" loading="lazy" decoding="async">
-                    Contact
-                </a>
+                <div class="footer-nav">
+                    <a href="{{ route('index') }}">Home</a>
+                    <a href="{{ route('projects') }}">Projects</a>
+                    <a href="{{ route('about') }}">About</a>
+                    <a href="{{ route('certificates') }}">Certificates</a>
+                    @if ($user?->github_url)
+                        <a href="{{ $user->github_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    @endif
+                    @if ($user?->linkedin_url)
+                        <a href="{{ $user->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    @endif
+                </div>
             </div>
         </div>
     </footer>
+
+    {{-- Command Palette (Cmd+K / Ctrl+K) --}}
+    <div class="cmd-overlay" id="cmd-palette" hidden>
+        <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+            <div class="cmd-search-wrap">
+                <x-app-icon name="search" width="18px" height="18px" />
+                <input type="text" class="cmd-input" id="cmd-input" placeholder="Jump to page, copy email, or switch theme..." autocomplete="off">
+                <kbd class="cmd-kbd">ESC</kbd>
+            </div>
+            <div class="cmd-list" id="cmd-list">
+                <div class="cmd-group-label">Navigation</div>
+                <button type="button" class="cmd-item" data-cmd-type="url" data-cmd-value="{{ route('index') }}" data-cmd-keywords="home start overview">
+                    <span class="cmd-item-left">Home</span>
+                    <span class="cmd-item-hint">/</span>
+                </button>
+                <button type="button" class="cmd-item" data-cmd-type="url" data-cmd-value="{{ route('projects') }}" data-cmd-keywords="projects work portfolio case studies">
+                    <span class="cmd-item-left">Projects</span>
+                    <span class="cmd-item-hint">/projects</span>
+                </button>
+                <button type="button" class="cmd-item" data-cmd-type="url" data-cmd-value="{{ route('about') }}" data-cmd-keywords="about bio experience education tech stack">
+                    <span class="cmd-item-left">About &amp; Experience</span>
+                    <span class="cmd-item-hint">/about</span>
+                </button>
+                <button type="button" class="cmd-item" data-cmd-type="url" data-cmd-value="{{ route('certificates') }}" data-cmd-keywords="certificates credentials udacity photos">
+                    <span class="cmd-item-left">Certificates</span>
+                    <span class="cmd-item-hint">/certificates</span>
+                </button>
+
+                <div class="cmd-group-label">Actions</div>
+                @if ($siteEmail)
+                    <button type="button" class="cmd-item" data-cmd-type="copy-email" data-cmd-value="{{ $siteEmail }}" data-cmd-keywords="email contact copy mail">
+                        <span class="cmd-item-left">Copy Email ({{ $siteEmail }})</span>
+                        <span class="cmd-item-hint">Copy</span>
+                    </button>
+                @endif
+                <button type="button" class="cmd-item" data-cmd-type="toggle-theme" data-cmd-keywords="theme dark light mode appearance">
+                    <span class="cmd-item-left">Toggle Dark / Light Theme</span>
+                    <span class="cmd-item-hint">Theme</span>
+                </button>
+                @if ($user?->github_url)
+                    <button type="button" class="cmd-item" data-cmd-type="external" data-cmd-value="{{ $user->github_url }}" data-cmd-keywords="github code repositories open source">
+                        <span class="cmd-item-left">Open GitHub Profile</span>
+                        <span class="cmd-item-hint">↗</span>
+                    </button>
+                @endif
+                @if ($user?->linkedin_url)
+                    <button type="button" class="cmd-item" data-cmd-type="external" data-cmd-value="{{ $user->linkedin_url }}" data-cmd-keywords="linkedin social network">
+                        <span class="cmd-item-left">Open LinkedIn Profile</span>
+                        <span class="cmd-item-hint">↗</span>
+                    </button>
+                @endif
+                @if ($telegramUrl)
+                    <button type="button" class="cmd-item" data-cmd-type="external" data-cmd-value="{{ $telegramUrl }}" data-cmd-keywords="telegram message chat">
+                        <span class="cmd-item-left">Open Telegram</span>
+                        <span class="cmd-item-hint">↗</span>
+                    </button>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="{{ hashed_asset('js/main.js') }}" defer></script>
 </body>

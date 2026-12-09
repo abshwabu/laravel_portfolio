@@ -1281,3 +1281,322 @@ h1, h2, h3, h4 {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+/* ==========================================================================
+   FREE CONSULTING BOOKING CALENDAR (#contact)
+   ========================================================================== */
+.booking-shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 28px 20px;
+    background:
+        radial-gradient(640px circle at 20% 0%, var(--accent-soft), transparent 60%),
+        var(--bg-elevated);
+}
+
+@media (min-width: 900px) {
+    .booking-shell {
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        gap: 40px;
+        padding: 40px;
+    }
+}
+
+.booking-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.booking-title {
+    font-size: clamp(1.65rem, 3.2vw, 2.3rem);
+    line-height: 1.12;
+}
+
+.booking-desc {
+    font-size: 0.96rem;
+    color: var(--text-secondary);
+    line-height: 1.66;
+}
+
+.booking-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.booking-highlights {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.booking-highlights li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+}
+
+.booking-highlights li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+.booking-direct {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.booking-direct-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.booking-widget {
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.cal-month-label {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.cal-nav {
+    display: flex;
+    gap: 6px;
+}
+
+.cal-nav-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 6px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.cal-day {
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease-std), border-color 150ms var(--ease-std), color 150ms var(--ease-std);
+}
+
+.cal-day:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+}
+
+.cal-day.is-today {
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.cal-day.is-selected {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    color: #FAFAFC;
+}
+
+.cal-day:disabled {
+    color: var(--text-muted);
+    opacity: 0.32;
+    cursor: not-allowed;
+}
+
+.cal-day-empty {
+    height: 36px;
+}
+
+.slots-block {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.slots-header {
+    margin-bottom: 10px;
+}
+
+.slots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.slot-btn {
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease-std), border-color 150ms var(--ease-std), color 150ms var(--ease-std);
+}
+
+.slot-btn:hover:not(:disabled) {
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.slot-btn.is-selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.slot-btn:disabled {
+    opacity: 0.35;
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+.booking-form {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.booking-form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+@media (min-width: 560px) {
+    .booking-form-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.field-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    transition: border-color 160ms var(--ease-std);
+}
+
+.field-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.field-textarea {
+    height: auto;
+    padding: 10px 12px;
+    resize: vertical;
+}
+
+.booking-error {
+    font-size: 0.84rem;
+    color: #F87171;
+}
+
+.booking-submit {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.booking-submit:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.booking-success {
+    padding: 28px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.booking-success[hidden],
+.booking-panel[hidden] {
+    display: none;
+}
+
+.booking-success-title {
+    font-size: 1.45rem;
+}
+
+.booking-success-meta {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    color: var(--accent);
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+}

@@ -19,3 +19,7 @@ yarn-error.log
 /.idea
 /.vscode
 portfolio.session.sql
+/database/*.sqlite
+/database/*.sqlite-journal
+/database/*.sqlite-wal
+/database/*.sqlite-shm

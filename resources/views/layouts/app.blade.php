@@ -18,6 +18,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <script>
         (function () {
@@ -164,6 +165,10 @@
                 </button>
 
                 <div class="cmd-group-label">Actions</div>
+                <button type="button" class="cmd-item" data-cmd-type="url" data-cmd-value="{{ route('index') }}#contact" data-cmd-keywords="book call calendar consulting schedule meeting">
+                    <span class="cmd-item-left">Book Free Consulting Call</span>
+                    <span class="cmd-item-hint">Calendar</span>
+                </button>
                 @if ($siteEmail)
                     <button type="button" class="cmd-item" data-cmd-type="copy-email" data-cmd-value="{{ $siteEmail }}" data-cmd-keywords="email contact copy mail">
                         <span class="cmd-item-left">Copy Email ({{ $siteEmail }})</span>

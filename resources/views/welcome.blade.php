@@ -325,35 +325,133 @@
             </section>
         @endif
 
-        {{-- Contact CTA Banner --}}
+        {{-- Let's Build Together + Free Consulting Calendar --}}
         <section class="section-block" id="contact">
             <div class="container">
-                <div class="spotlight-card cta-banner reveal">
-                    <span class="status-pill">
-                        <span class="status-dot" aria-hidden="true"></span>
-                        <span>Let's build something remarkable</span>
-                    </span>
-                    <h2 class="cta-title">Looking for a backend-strong full-stack engineer?</h2>
-                    <p class="cta-desc">
-                        Whether you're hiring for an engineering team, scoping a web platform, or want to collaborate on a product — my inbox is open.
-                    </p>
-                    <div class="cta-actions">
-                        @if ($user?->email)
-                            <a href="mailto:{{ $user->email }}" class="btn btn-primary">
-                                <x-app-icon name="envelope" width="16px" height="16px" />
-                                <span>Email Me</span>
-                            </a>
-                            <button type="button" class="btn btn-secondary" data-copy-email="{{ $user->email }}">
-                                <x-app-icon name="copy" width="16px" height="16px" />
-                                <span>{{ $user->email }}</span>
+                <div class="spotlight-card booking-shell reveal" id="consulting-booking"
+                    data-slots-url="{{ route('consultations.slots') }}"
+                    data-store-url="{{ route('consultations.store') }}">
+                    <div class="booking-intro">
+                        <span class="status-pill" style="align-self: flex-start;">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span>Let's build together</span>
+                        </span>
+
+                        <h2 class="booking-title">Book a free 30-min consulting call</h2>
+                        <p class="booking-desc">
+                            Scoping a web application, reviewing a Laravel/backend architecture, or exploring an engineering role? Pick a date and time that works for you — no strings attached.
+                        </p>
+
+                        <div class="booking-meta-pills">
+                            <span class="eyebrow-pill">30 min</span>
+                            <span class="eyebrow-pill">100% Free</span>
+                            <span class="eyebrow-pill">EAT · UTC+3</span>
+                        </div>
+
+                        <ul class="booking-highlights">
+                            <li>Backend &amp; database architecture review</li>
+                            <li>MVP scoping, tech stack &amp; timeline planning</li>
+                            <li>Full-time, contract, or collaboration chat</li>
+                        </ul>
+
+                        <div class="booking-direct">
+                            <span class="bento-label">Or reach out directly</span>
+                            <div class="booking-direct-actions">
+                                @if ($user?->email)
+                                    <a href="mailto:{{ $user->email }}" class="btn btn-secondary">
+                                        <x-app-icon name="envelope" width="16px" height="16px" />
+                                        <span>Email Me</span>
+                                    </a>
+                                    <button type="button" class="btn btn-ghost" data-copy-email="{{ $user->email }}">
+                                        <x-app-icon name="copy" width="16px" height="16px" />
+                                        <span>Copy Email</span>
+                                    </button>
+                                @endif
+                                @if ($telegramUrl)
+                                    <a href="{{ $telegramUrl }}" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">
+                                        <x-app-icon name="telegram" width="16px" height="16px" />
+                                        <span>Telegram</span>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="booking-widget">
+                        <div class="booking-panel" id="booking-form-panel">
+                            <div class="cal-header">
+                                <h3 class="cal-month-label" id="cal-month-label">Select a date</h3>
+                                <div class="cal-nav">
+                                    <button type="button" class="icon-btn cal-nav-btn" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+                                    <button type="button" class="icon-btn cal-nav-btn" id="cal-next" aria-label="Next month">&rsaquo;</button>
+                                </div>
+                            </div>
+
+                            <div class="cal-weekdays" aria-hidden="true">
+                                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                            </div>
+                            <div class="cal-grid" id="cal-grid" role="grid" aria-label="Consulting date calendar"></div>
+
+                            <div class="slots-block">
+                                <div class="slots-header">
+                                    <span class="bento-label" id="slots-date-label">Available times (EAT)</span>
+                                </div>
+                                <div class="slots-grid" id="slots-grid"></div>
+                            </div>
+
+                            <form class="booking-form" id="booking-form" novalidate>
+                                <input type="hidden" name="booking_date" id="booking-date-input">
+                                <input type="hidden" name="time_slot" id="booking-slot-input">
+
+                                <div class="booking-form-row">
+                                    <label class="field">
+                                        <span class="field-label">Your Name</span>
+                                        <input type="text" name="name" class="field-input" placeholder="Jane Doe" required autocomplete="name">
+                                    </label>
+                                    <label class="field">
+                                        <span class="field-label">Email</span>
+                                        <input type="email" name="email" class="field-input" placeholder="jane@company.com" required autocomplete="email">
+                                    </label>
+                                </div>
+
+                                <label class="field">
+                                    <span class="field-label">Topic</span>
+                                    <select name="topic" class="field-input">
+                                        <option value="Project Scoping & MVP Consultation">Project Scoping &amp; MVP Consultation</option>
+                                        <option value="Backend / Laravel Architecture Review">Backend / Laravel Architecture Review</option>
+                                        <option value="Engineering Role / Hiring Chat">Engineering Role / Hiring Chat</option>
+                                        <option value="General Technical Consulting">General Technical Consulting</option>
+                                    </select>
+                                </label>
+
+                                <label class="field">
+                                    <span class="field-label">Short Note <span style="color: var(--text-muted);">(optional)</span></span>
+                                    <textarea name="notes" class="field-input field-textarea" rows="2" placeholder="Share a link or quick context about what you're building..."></textarea>
+                                </label>
+
+                                <p class="booking-error" id="booking-error" hidden></p>
+
+                                <button type="submit" class="btn btn-primary booking-submit" id="booking-submit">
+                                    <span>Confirm Free Consulting Call</span>
+                                    <x-app-icon name="arrow-right" width="16px" height="16px" />
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="booking-success" id="booking-success" hidden>
+                            <span class="status-pill">
+                                <span class="status-dot" aria-hidden="true"></span>
+                                <span>Booking Confirmed</span>
+                            </span>
+                            <h3 class="booking-success-title">You're on the calendar!</h3>
+                            <p class="booking-success-meta" id="booking-success-meta"></p>
+                            <p class="booking-desc" style="font-size: 0.92rem;">
+                                I'll follow up by email with a meeting link ahead of our call.
+                            </p>
+                            <button type="button" class="btn btn-secondary" id="booking-reset">
+                                Book another slot
                             </button>
-                        @endif
-                        @if ($telegramUrl)
-                            <a href="{{ $telegramUrl }}" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">
-                                <x-app-icon name="telegram" width="16px" height="16px" />
-                                <span>Telegram</span>
-                            </a>
-                        @endif
+                        </div>
                     </div>
                 </div>
             </div>

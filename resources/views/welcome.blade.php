@@ -459,4 +459,259 @@
     </main>
 
     @include('partials.project-modal')
+
+    <script>
+        (function () {
+            const bookingShell = document.getElementById("consulting-booking");
+            if (!bookingShell || bookingShell.dataset.initialized === "1") return;
+            bookingShell.dataset.initialized = "1";
+
+            const slotsUrl = bookingShell.dataset.slotsUrl;
+            const storeUrl = bookingShell.dataset.storeUrl;
+            const calMonthLabel = document.getElementById("cal-month-label");
+            const calGrid = document.getElementById("cal-grid");
+            const calPrev = document.getElementById("cal-prev");
+            const calNext = document.getElementById("cal-next");
+            const slotsGrid = document.getElementById("slots-grid");
+            const slotsDateLabel = document.getElementById("slots-date-label");
+            const bookingForm = document.getElementById("booking-form");
+            const bookingDateInput = document.getElementById("booking-date-input");
+            const bookingSlotInput = document.getElementById("booking-slot-input");
+            const bookingError = document.getElementById("booking-error");
+            const bookingSubmit = document.getElementById("booking-submit");
+            const bookingFormPanel = document.getElementById("booking-form-panel");
+            const bookingSuccess = document.getElementById("booking-success");
+            const bookingSuccessMeta = document.getElementById("booking-success-meta");
+            const bookingReset = document.getElementById("booking-reset");
+
+            if (!calGrid || !slotsGrid || !bookingForm) return;
+
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const maxDate = new Date(todayStart.getTime() + 60 * 86400000);
+
+            let viewYear = todayStart.getFullYear();
+            let viewMonth = todayStart.getMonth();
+            let selectedDate = new Date(todayStart.getTime() + 86400000);
+            if (selectedDate.getDay() === 0) {
+                selectedDate = new Date(selectedDate.getTime() + 86400000);
+            }
+            let selectedSlot = "";
+
+            function formatIsoDate(d) {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, "0");
+                const day = String(d.getDate()).padStart(2, "0");
+                return `${y}-${m}-${day}`;
+            }
+
+            function formatPrettyDate(d) {
+                return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+            }
+
+            function formatSlotDisplay(slot24) {
+                const parts = slot24.split(":");
+                const h = parseInt(parts[0], 10);
+                const mStr = parts[1] || "00";
+                const suffix = h >= 12 ? "PM" : "AM";
+                const h12 = h % 12 === 0 ? 12 : h % 12;
+                return `${h12}:${mStr} ${suffix}`;
+            }
+
+            async function loadSlotsForDate(dateObj) {
+                const iso = formatIsoDate(dateObj);
+                bookingDateInput.value = iso;
+                selectedSlot = "";
+                bookingSlotInput.value = "";
+                slotsDateLabel.textContent = `Available times · ${formatPrettyDate(dateObj)} (EAT)`;
+                slotsGrid.innerHTML = "";
+
+                let slots = ["09:00", "10:30", "13:00", "14:30", "16:00", "17:30"];
+                let booked = [];
+
+                try {
+                    const res = await fetch(`${slotsUrl}?date=${encodeURIComponent(iso)}`, {
+                        headers: { Accept: "application/json" },
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data.slots)) slots = data.slots;
+                        if (Array.isArray(data.booked)) booked = data.booked;
+                    }
+                } catch (e) {
+                    // Fallback to default slots
+                }
+
+                slots.forEach((slot) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "slot-btn";
+                    btn.textContent = formatSlotDisplay(slot);
+                    btn.dataset.slot = slot;
+
+                    if (booked.includes(slot)) {
+                        btn.disabled = true;
+                        btn.title = "Already booked";
+                    } else if (!selectedSlot) {
+                        selectedSlot = slot;
+                        bookingSlotInput.value = slot;
+                        btn.classList.add("is-selected");
+                    }
+
+                    btn.addEventListener("click", () => {
+                        selectedSlot = slot;
+                        bookingSlotInput.value = slot;
+                        slotsGrid.querySelectorAll(".slot-btn").forEach((b) => {
+                            b.classList.toggle("is-selected", b.dataset.slot === slot);
+                        });
+                        bookingError.hidden = true;
+                    });
+
+                    slotsGrid.appendChild(btn);
+                });
+            }
+
+            function renderCalendar() {
+                const monthDate = new Date(viewYear, viewMonth, 1);
+                calMonthLabel.textContent = monthDate.toLocaleDateString("en-US", {
+                    month: "long",
+                    year: "numeric",
+                });
+
+                calGrid.innerHTML = "";
+                const firstDayWeekday = monthDate.getDay();
+                const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+                for (let i = 0; i < firstDayWeekday; i++) {
+                    const empty = document.createElement("span");
+                    empty.className = "cal-day-empty";
+                    calGrid.appendChild(empty);
+                }
+
+                const selectedIso = formatIsoDate(selectedDate);
+                const todayIso = formatIsoDate(todayStart);
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const cellDate = new Date(viewYear, viewMonth, day);
+                    const cellIso = formatIsoDate(cellDate);
+                    const isPast = cellDate < todayStart;
+                    const isTooFar = cellDate > maxDate;
+                    const isSunday = cellDate.getDay() === 0;
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "cal-day";
+                    btn.textContent = String(day);
+                    btn.setAttribute("aria-label", formatPrettyDate(cellDate));
+
+                    if (cellIso === todayIso) btn.classList.add("is-today");
+                    if (cellIso === selectedIso) btn.classList.add("is-selected");
+
+                    if (isPast || isTooFar || isSunday) {
+                        btn.disabled = true;
+                    } else {
+                        btn.addEventListener("click", () => {
+                            selectedDate = cellDate;
+                            renderCalendar();
+                            loadSlotsForDate(selectedDate);
+                        });
+                    }
+
+                    calGrid.appendChild(btn);
+                }
+
+                calPrev.disabled = viewYear === todayStart.getFullYear() && viewMonth === todayStart.getMonth();
+                calNext.disabled = viewYear === maxDate.getFullYear() && viewMonth === maxDate.getMonth();
+            }
+
+            calPrev.addEventListener("click", () => {
+                viewMonth -= 1;
+                if (viewMonth < 0) {
+                    viewMonth = 11;
+                    viewYear -= 1;
+                }
+                renderCalendar();
+            });
+
+            calNext.addEventListener("click", () => {
+                viewMonth += 1;
+                if (viewMonth > 11) {
+                    viewMonth = 0;
+                    viewYear += 1;
+                }
+                renderCalendar();
+            });
+
+            bookingForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                bookingError.hidden = true;
+
+                const formData = new FormData(bookingForm);
+                const payload = {
+                    name: String(formData.get("name") || "").trim(),
+                    email: String(formData.get("email") || "").trim(),
+                    booking_date: bookingDateInput.value,
+                    time_slot: bookingSlotInput.value,
+                    topic: String(formData.get("topic") || "").trim(),
+                    notes: String(formData.get("notes") || "").trim(),
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Addis_Ababa",
+                };
+
+                if (!payload.booking_date || !payload.time_slot) {
+                    bookingError.textContent = "Please select an available date and time slot.";
+                    bookingError.hidden = false;
+                    return;
+                }
+                if (payload.name.length < 2 || !payload.email.includes("@")) {
+                    bookingError.textContent = "Please enter your name and a valid email address.";
+                    bookingError.hidden = false;
+                    return;
+                }
+
+                bookingSubmit.disabled = true;
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                const csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : "";
+
+                try {
+                    const res = await fetch(storeUrl, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Accept: "application/json",
+                            "X-CSRF-TOKEN": csrfToken,
+                        },
+                        body: JSON.stringify(payload),
+                    });
+
+                    const data = await res.json();
+                    if (!res.ok) {
+                        const firstErr = data && data.errors ? Object.values(data.errors).flat()[0] : null;
+                        bookingError.textContent = firstErr || (data && data.message) || "Could not complete booking. Please try another slot.";
+                        bookingError.hidden = false;
+                        return;
+                    }
+
+                    bookingSuccessMeta.textContent = `${formatPrettyDate(selectedDate)} · ${formatSlotDisplay(payload.time_slot)} EAT`;
+                    bookingFormPanel.hidden = true;
+                    bookingSuccess.hidden = false;
+                    bookingForm.reset();
+                    if (typeof showToast === "function") showToast("Free consulting call booked!");
+                } catch (e) {
+                    bookingError.textContent = "Network error. Please try again or email directly.";
+                    bookingError.hidden = false;
+                } finally {
+                    bookingSubmit.disabled = false;
+                }
+            });
+
+            bookingReset.addEventListener("click", () => {
+                bookingSuccess.hidden = true;
+                bookingFormPanel.hidden = false;
+                loadSlotsForDate(selectedDate);
+            });
+
+            renderCalendar();
+            loadSlotsForDate(selectedDate);
+        })();
+    </script>
 @endsection

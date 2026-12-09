@@ -320,12 +320,12 @@ html[data-theme="dark"] #theme-toggle .theme-icon-moon { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .reveal {
+    html.js-reveal .reveal {
         opacity: 0;
         transform: translateY(16px);
         transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
     }
-    .reveal.is-visible {
+    html.js-reveal .reveal.is-visible {
         opacity: 1;
         transform: translateY(0);
     }

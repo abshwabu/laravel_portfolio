@@ -44,10 +44,12 @@ class Asset
         $hashedRelativePath = "{$dirPrefix}{$name}.{$hash}.{$ext}";
         static::$manifest[$cleanPath] = $hashedRelativePath;
 
-        // Ensure physical file exists on disk
+        // Ensure physical file exists on disk; fall back to query-string versioning if directory is read-only
         $hashedFullPath = public_path($hashedRelativePath);
         if (! file_exists($hashedFullPath)) {
-            file_put_contents($hashedFullPath, $content);
+            if (@file_put_contents($hashedFullPath, $content) === false) {
+                return asset($cleanPath) . '?v=' . $hash;
+            }
         }
 
         return asset($hashedRelativePath);
@@ -67,20 +69,10 @@ class Asset
     }
 
     /**
-     * JavaScript minification with terser support when available, and native fallback.
+     * Deterministic native JavaScript minification (safe on all servers without Node/npx).
      */
     public static function minifyJs(string $js, ?string $filePath = null): string
     {
-        if ($filePath && file_exists($filePath)) {
-            $escaped = escapeshellarg($filePath);
-            $output = [];
-            $retCode = 1;
-            @exec("npx --yes terser {$escaped} -c -m 2>/dev/null", $output, $retCode);
-            if ($retCode === 0 && ! empty($output)) {
-                return implode("\n", $output);
-            }
-        }
-
         $js = preg_replace('!/\*[^*]*\*+([^/][^*]*\*+)*/!', '', $js);
         $lines = explode("\n", $js);
         $out = [];

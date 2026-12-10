@@ -216,10 +216,75 @@ h1, h2, h3, h4 {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 0%), var(--spotlight), transparent 60%);
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), var(--spotlight), transparent 62%);
     opacity: 0;
-    transition: opacity 260ms var(--ease-std);
+    transition: opacity 220ms var(--ease-std);
     z-index: 1;
+}
+
+/* Precision Mouse Indicator (Desktop Fine Pointers Only) */
+.cursor-aura,
+.cursor-ring {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cursor-aura {
+        display: block;
+        width: 380px;
+        height: 380px;
+        margin-left: -190px;
+        margin-top: -190px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(129, 140, 248, 0.13) 0%, rgba(99, 102, 241, 0.04) 40%, transparent 70%);
+        z-index: 1;
+        transition: opacity 240ms var(--ease-std);
+    }
+
+    [data-theme="light"] .cursor-aura {
+        background: radial-gradient(circle, rgba(79, 70, 229, 0.08) 0%, rgba(79, 70, 229, 0.02) 40%, transparent 70%);
+    }
+
+    .cursor-ring {
+        display: block;
+        width: 28px;
+        height: 28px;
+        margin-left: -14px;
+        margin-top: -14px;
+        border-radius: 999px;
+        border: 1.5px solid var(--accent);
+        background: rgba(129, 140, 248, 0.06);
+        box-shadow: 0 0 14px rgba(129, 140, 248, 0.28);
+        transition: width 180ms var(--ease-out), height 180ms var(--ease-out), margin 180ms var(--ease-out), background-color 180ms var(--ease-std), border-color 180ms var(--ease-std), opacity 200ms var(--ease-std);
+    }
+
+    .cursor-aura.is-active,
+    .cursor-ring.is-active {
+        opacity: 1;
+    }
+
+    .cursor-ring.is-hover {
+        width: 44px;
+        height: 44px;
+        margin-left: -22px;
+        margin-top: -22px;
+        border-color: var(--accent);
+        background: var(--accent-soft);
+    }
+
+    .cursor-ring.is-down {
+        width: 22px;
+        height: 22px;
+        margin-left: -11px;
+        margin-top: -11px;
+    }
 }
 
 .spotlight-card:hover {

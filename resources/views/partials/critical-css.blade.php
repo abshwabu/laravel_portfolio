@@ -51,7 +51,7 @@
     --accent-hover: #7579F5;
     --accent-soft: rgba(129, 140, 248, 0.12);
     --accent-border: rgba(129, 140, 248, 0.28);
-    --spotlight: rgba(129, 140, 248, 0.14);
+    --spotlight: rgba(129, 140, 248, 0.24);
     --status-dot: #34D399;
     --status-soft: rgba(52, 211, 153, 0.12);
     --status-border: rgba(52, 211, 153, 0.26);
@@ -82,7 +82,7 @@
     --accent-hover: #3730A3;
     --accent-soft: rgba(79, 70, 229, 0.08);
     --accent-border: rgba(79, 70, 229, 0.22);
-    --spotlight: rgba(79, 70, 229, 0.08);
+    --spotlight: rgba(79, 70, 229, 0.13);
     --status-dot: #10B981;
     --status-soft: rgba(16, 185, 129, 0.10);
     --status-border: rgba(16, 185, 129, 0.24);

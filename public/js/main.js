@@ -116,7 +116,7 @@ if (clockEl) {
 }
 
 /* ==========================================================================
-   Mouse-Tracking Spotlight Cards (Linear / Vercel style)
+   Mouse-Tracking Spotlight Cards + Precision Cursor Indicator
    ========================================================================== */
 if (window.matchMedia("(pointer: fine)").matches) {
     document.querySelectorAll(".spotlight-card").forEach((card) => {
@@ -126,6 +126,73 @@ if (window.matchMedia("(pointer: fine)").matches) {
             card.style.setProperty("--my", `${event.clientY - rect.top}px`);
         }, { passive: true });
     });
+
+    const cursorAura = document.getElementById("cursor-aura");
+    const cursorRing = document.getElementById("cursor-ring");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (cursorAura && cursorRing && !prefersReducedMotion) {
+        let targetX = -200;
+        let targetY = -200;
+        let auraX = -200;
+        let auraY = -200;
+        let ringX = -200;
+        let ringY = -200;
+        let isVisible = false;
+        let rafId = null;
+
+        const interactiveSelector = 'a, button, [role="button"], input, select, textarea, .project-card, .stack-chip, .cal-day, .slot-btn';
+
+        function animateCursor() {
+            ringX += (targetX - ringX) * 0.24;
+            ringY += (targetY - ringY) * 0.24;
+            auraX += (targetX - auraX) * 0.12;
+            auraY += (targetY - auraY) * 0.12;
+
+            cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+            cursorAura.style.transform = `translate3d(${auraX}px, ${auraY}px, 0)`;
+
+            if (isVisible || Math.abs(targetX - auraX) > 0.5 || Math.abs(targetY - auraY) > 0.5) {
+                rafId = requestAnimationFrame(animateCursor);
+            } else {
+                rafId = null;
+            }
+        }
+
+        document.addEventListener("mousemove", (event) => {
+            targetX = event.clientX;
+            targetY = event.clientY;
+            if (!isVisible) {
+                ringX = targetX;
+                ringY = targetY;
+                auraX = targetX;
+                auraY = targetY;
+                isVisible = true;
+                cursorRing.classList.add("is-active");
+                cursorAura.classList.add("is-active");
+            }
+            if (!rafId) {
+                rafId = requestAnimationFrame(animateCursor);
+            }
+
+            const overInteractive = event.target && event.target.closest ? Boolean(event.target.closest(interactiveSelector)) : false;
+            cursorRing.classList.toggle("is-hover", overInteractive);
+        }, { passive: true });
+
+        document.addEventListener("mousedown", () => {
+            cursorRing.classList.add("is-down");
+        });
+
+        document.addEventListener("mouseup", () => {
+            cursorRing.classList.remove("is-down");
+        });
+
+        document.addEventListener("mouseleave", () => {
+            isVisible = false;
+            cursorRing.classList.remove("is-active", "is-hover", "is-down");
+            cursorAura.classList.remove("is-active");
+        });
+    }
 }
 
 /* ==========================================================================

@@ -58,6 +58,8 @@
 
 <body>
     <div class="ambient-bg" aria-hidden="true"></div>
+    <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
+    <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
 
     <header class="site-header">
         <div class="nav-shell">

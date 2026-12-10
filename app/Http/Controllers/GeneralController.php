@@ -14,9 +14,14 @@ class GeneralController extends Controller
 {
     public function index()
     {
+        $featuredProjects = Project::where('is_featured', true)->latest()->take(6)->get();
+        $homeProjects = $featuredProjects->isNotEmpty()
+            ? $featuredProjects
+            : Project::latest()->take(6)->get();
+
         return view("welcome", [
             "user" => Setting::first(),
-            "projects" => Project::latest()->take(6)->get(),
+            "projects" => $homeProjects,
             "experiences" => Experience::with('tasks')->orderByDesc('start_date')->take(3)->get(),
             "techStacks" => TechStack::get(),
             "stats" => [

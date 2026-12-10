@@ -17,10 +17,12 @@ class Project extends Model
         "keyword",
         "description",
         "github_url",
+        "is_featured",
     ];
 
     protected $casts = [
         'images' => 'array',
+        'is_featured' => 'boolean',
     ];
 
     /**

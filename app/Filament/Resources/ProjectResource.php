@@ -57,6 +57,11 @@ class ProjectResource extends Resource
                     ->url()
                     ->placeholder('https://github.com/username/repository')
                     ->nullable(),
+                Forms\Components\Toggle::make('is_featured')
+                    ->label('Featured on Home Page')
+                    ->helperText('When one or more projects are featured, only featured projects appear on the Home page. If none are featured, projects appear in chronological order.')
+                    ->default(false)
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -66,6 +71,8 @@ class ProjectResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('title')
                     ->searchable(),
+                Tables\Columns\ToggleColumn::make('is_featured')
+                    ->label('Featured'),
                 Tables\Columns\ImageColumn::make('image')
                     ->disk('public'),
                 Tables\Columns\TextColumn::make('url')
@@ -86,7 +93,8 @@ class ProjectResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\TernaryFilter::make('is_featured')
+                    ->label('Featured'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
